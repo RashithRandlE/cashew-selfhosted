@@ -45,7 +45,7 @@ Future<bool> getExchangeRates() async {
     final ServerExchangeRates? served = await selfHostedFetchRates();
     if (served != null && served.rates.isNotEmpty) {
       serverRateOverrides = served.overrides;
-      await _storeExchangeRates(served.rates);
+      await _storeExchangeRates(served.rates, updatedAt: served.fetchedAt);
       await _handOverLocalOverrides();
       return true;
     }
@@ -70,7 +70,7 @@ Future<bool> getExchangeRates() async {
     await _storeExchangeRates({
       for (final entry in usd.entries)
         if (entry.value is num) entry.key.toString(): (entry.value as num).toDouble()
-    });
+    }, updatedAt: DateTime.now().toUtc());
     return true;
   } catch (e) {
     print("Error getting currency rates: " + e.toString());
@@ -113,7 +113,7 @@ Future<void> _handOverLocalOverrides() async {
   final ServerExchangeRates? refreshed = await selfHostedFetchRates();
   if (refreshed != null && refreshed.rates.isNotEmpty) {
     serverRateOverrides = refreshed.overrides;
-    await _storeExchangeRates(refreshed.rates);
+    await _storeExchangeRates(refreshed.rates, updatedAt: refreshed.fetchedAt);
   }
 
   await updateSettings("customCurrencyAmounts", {}, updateGlobalState: false);
@@ -124,7 +124,8 @@ Future<void> _handOverLocalOverrides() async {
 /// An empty table is refused rather than stored: [getCurrencyExchangeRate]
 /// treats a missing currency as a rate of 1, so blanking the table would show
 /// every foreign amount at par instead of admitting it does not know.
-Future<void> _storeExchangeRates(Map<String, double> rates) async {
+Future<void> _storeExchangeRates(Map<String, double> rates,
+    {DateTime? updatedAt}) async {
   if (rates.isEmpty) return;
   final Map<dynamic, dynamic> stored = appStateSettings["cachedCurrencyExchange"];
   // Redraw when the numbers actually moved. Previously this only refreshed the
@@ -136,6 +137,13 @@ Future<void> _storeExchangeRates(Map<String, double> rates) async {
     rates,
     updateGlobalState: changed,
   );
+  if (updatedAt != null) {
+    await updateSettings(
+      "cachedCurrencyExchangeUpdatedAt",
+      updatedAt.toUtc().toIso8601String(),
+      updateGlobalState: false,
+    );
+  }
 }
 
 double amountRatioToPrimaryCurrencyGivenPk(

@@ -189,6 +189,7 @@ Future<Map<String, dynamic>> getDefaultPreferences() async {
     "usersNicknames": {},
     "requireAuth": false,
     "cachedCurrencyExchange": {},
+    "cachedCurrencyExchangeUpdatedAt": null,
     "customCurrencies": [],
     "lineGraphReferenceBudgetPk": null,
     "lineGraphDisplayType": LineGraphDisplay.Default30Days.index,

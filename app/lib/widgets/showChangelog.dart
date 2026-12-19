@@ -254,7 +254,8 @@ List<Widget>? getChangelogPointsWidgets(BuildContext context,
     lastLoginVersionInt = 0;
   }
 
-  if (forceShow || lastLoginVersionInt != versionInt) {
+  if (forceShow ||
+      isMajorOrMinorVersionChange(version, appStateSettings["lastLoginVersion"])) {
     List<Widget> changelogPoints = [];
     List<Widget> majorChangelogPointsAtTop = [];
 
@@ -380,6 +381,20 @@ int parseVersionInt(String versionString) {
   // Tops out around 1e12 even for an absurd 9999.999.999, well inside the
   // range Dart ints keep exact on the web (2^53).
   return ((major * 1000 + minor) * 1000 + patch) * 100000 + preRelease;
+}
+
+/// Returns true when [currentVersion] differs from [lastVersion] in major or
+/// minor version (or when [lastVersion] is empty, unparseable, or newer from a
+/// different lineage). Patch and beta counter bumps stay quiet unless the user
+/// opens the changelog manually.
+bool isMajorOrMinorVersionChange(String currentVersion, String lastVersion) {
+  final int currentInt = parseVersionInt(currentVersion);
+  final int lastInt = parseVersionInt(lastVersion);
+  if (currentInt == 0) return false;
+  if (lastInt == 0 || lastInt > currentInt) return true;
+  final int currentMajorMinor = currentInt ~/ 100000000;
+  final int lastMajorMinor = lastInt ~/ 100000000;
+  return currentMajorMinor != lastMajorMinor;
 }
 
 /// The long form, for the About page and bug reports: "v1.0.0-beta.12+12, db-v46".

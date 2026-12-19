@@ -180,6 +180,30 @@ class _ExchangeRatesState extends State<ExchangeRates> {
             link: "https://github.com/fawazahmed0/exchange-api",
           ),
         ),
+        if (appStateSettings["cachedCurrencyExchangeUpdatedAt"] is String)
+          SliverToBoxAdapter(
+            child: Builder(
+              builder: (context) {
+                final DateTime? updatedAt = DateTime.tryParse(
+                    appStateSettings["cachedCurrencyExchangeUpdatedAt"]);
+                if (updatedAt == null) return SizedBox.shrink();
+                final String formatted =
+                    DateFormat.yMMMd(context.locale.toString())
+                        .add_jm()
+                        .format(updatedAt.toLocal());
+                return Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                      start: 15, end: 15, top: 6, bottom: 2),
+                  child: TextFont(
+                    text: "exchange-rates-last-updated".tr() + ": " + formatted,
+                    fontSize: 13,
+                    textColor: getColor(context, "textLight"),
+                    textAlign: TextAlign.center,
+                  ),
+                );
+              },
+            ),
+          ),
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsetsDirectional.only(top: 5),

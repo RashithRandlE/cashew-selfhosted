@@ -306,8 +306,8 @@
   "added-to-other-budgets": "Added to other budgets",
   "no-budget": "No budget",
   "shared-to-other-budgets": "Shared to other budgets",
-  "all-transactions": "All transactions",
-  "added-only": "Added only",
+  "all-transactions": "Automatic",
+  "added-only": "Manual",
   "select-period": "Select period",
   "custom": "Custom",
   "daily": "Daily",
@@ -622,7 +622,7 @@
   "cannot-remove-default-account": "Default account cannot be deleted",
   "cannot-remove": "Cannot Remove",
   "installment": "Installment",
-  "net-worth": "Net Worth",
+  "net-worth": "Net Total",
   "goals": "Goals",
   "edit-goals": "Edit Goals",
   "savings-goal": "Savings goal",
@@ -700,7 +700,7 @@
   "select-type": "Select Type",
   "create-budget": "Create Budget",
   "no-goals-found": "No goals found.",
-  "net-worth-settings": "Net Worth Settings",
+  "net-worth-settings": "Net Total Settings",
   "transfer-balance": "Transfer Balance",
   "withdraw-amount": "Withdraw Amount",
   "transferred-balance": "Transferred Balance",
@@ -1358,5 +1358,8 @@
   "changelog-1-4-4-attachments-title": "Attachments show their filename and preview images",
   "changelog-1-4-4-attachments-body": "File attachments in transaction notes now display their filename instead of the full URL, and images preview directly in the app. Shared or bookmarked attachment links also work in the browser now — the server keeps you signed in with a session cookie.",
   "changelog-1-4-4-password-autofill-title": "Password autofill works on iOS Safari",
-  "changelog-1-4-4-password-autofill-body": "The web build is updated to Flutter 3.44.0, which fixes the password field on the sign-in page so iOS Safari can fill saved credentials again."
+  "changelog-1-4-4-password-autofill-body": "The web build is updated to Flutter 3.44.0, which fixes the password field on the sign-in page so iOS Safari can fill saved credentials again.",
+  "backup-reminder-popup": "Backup Reminder Popup",
+  "backup-reminder-popup-description": "Periodically remind you to sign in and back up your data",
+  "exchange-rates-last-updated": "Last updated"
 }

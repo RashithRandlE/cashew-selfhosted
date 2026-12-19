@@ -58,6 +58,25 @@ void main() {
     });
   });
 
+  group('isMajorOrMinorVersionChange', () {
+    test('ignores patch and beta-counter bumps within the same minor', () {
+      expect(isMajorOrMinorVersionChange('1.4.5', '1.4.4'), isFalse);
+      expect(isMajorOrMinorVersionChange('1.4.4-beta.12', '1.4.4-beta.11'),
+          isFalse);
+      expect(isMajorOrMinorVersionChange('1.4.4', '1.4.4'), isFalse);
+    });
+
+    test('triggers on minor and major bumps', () {
+      expect(isMajorOrMinorVersionChange('1.5.0', '1.4.4'), isTrue);
+      expect(isMajorOrMinorVersionChange('2.0.0', '1.9.9'), isTrue);
+    });
+
+    test('triggers on empty or higher-lineage stored versions', () {
+      expect(isMajorOrMinorVersionChange('1.4.4', ''), isTrue);
+      expect(isMajorOrMinorVersionChange('1.4.4', '5.4.3'), isTrue);
+    });
+  });
+
   group('changelog sections', () {
     test('every section heading parses to a real version', () {
       final headings = getChangelogString()

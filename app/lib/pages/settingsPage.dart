@@ -645,6 +645,18 @@ class ImportExportSettingsPage extends StatelessWidget {
         SettingsHeader(title: "backups".tr()),
         ExportDB(),
         ImportDB(),
+        SettingsContainerSwitch(
+          title: "backup-reminder-popup".tr(),
+          description: "backup-reminder-popup-description".tr(),
+          initialValue: appStateSettings["canShowBackupReminderPopup"] == true,
+          onSwitched: (value) {
+            updateSettings("canShowBackupReminderPopup", value,
+                updateGlobalState: false);
+          },
+          icon: appStateSettings["outlinedIcons"]
+              ? Icons.notifications_paused_outlined
+              : Icons.notifications_paused_rounded,
+        ),
         AccountLoginButton(
           isOutlinedButton: false,
           forceButtonName: "self-hosted-backup".tr(),

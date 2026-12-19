@@ -389,26 +389,28 @@ ColorScheme getColorScheme(Brightness brightness) {
   )) {
     return getGrayScaleColorScheme(brightness);
   }
+  final Color accent = getSettingConstants(appStateSettings)["accentColor"];
   if (brightness == Brightness.light) {
+    final Color lightBg = appStateSettings["materialYou"]
+        ? lightenPastel(accent, amount: 0.91)
+        : Colors.white;
     return ColorScheme.fromSeed(
-      seedColor: getSettingConstants(appStateSettings)["accentColor"],
+      seedColor: accent,
       brightness: Brightness.light,
-      background: appStateSettings["materialYou"]
-          ? lightenPastel(getSettingConstants(appStateSettings)["accentColor"],
-              amount: 0.91)
-          : Colors.white,
+      background: lightBg,
+      surface: lightBg,
     );
   } else {
+    final Color darkBg = appStateSettings["forceFullDarkBackground"] == true
+        ? Colors.black
+        : appStateSettings["materialYou"]
+            ? darkenPastel(accent, amount: 0.92)
+            : Colors.black;
     return ColorScheme.fromSeed(
-      seedColor: getSettingConstants(appStateSettings)["accentColor"],
+      seedColor: accent,
       brightness: Brightness.dark,
-      background: appStateSettings["forceFullDarkBackground"] == true
-          ? Colors.black
-          : appStateSettings["materialYou"]
-              ? darkenPastel(
-                  getSettingConstants(appStateSettings)["accentColor"],
-                  amount: 0.92)
-              : Colors.black,
+      background: darkBg,
+      surface: darkBg,
     );
   }
 }
@@ -565,18 +567,21 @@ class CustomColorTheme extends StatelessWidget {
   Widget build(BuildContext context) {
     if (accentColor == null) return child;
 
+    final Brightness brightness = determineBrightnessTheme(context);
+    final Color surfaceBg = brightness == Brightness.dark
+        ? (appStateSettings["forceFullDarkBackground"] == true
+            ? Colors.black
+            : appStateSettings["materialYou"]
+                ? darkenPastel(accentColor!, amount: 0.92)
+                : Colors.black)
+        : appStateSettings["materialYou"]
+            ? lightenPastel(accentColor!, amount: 0.91)
+            : Colors.white;
     ColorScheme colorScheme = ColorScheme.fromSeed(
       seedColor: accentColor!,
-      brightness: determineBrightnessTheme(context),
-      background: determineBrightnessTheme(context) == Brightness.dark
-          ? (appStateSettings["forceFullDarkBackground"] == true
-              ? Colors.black
-              : appStateSettings["materialYou"]
-                  ? darkenPastel(accentColor!, amount: 0.92)
-                  : Colors.black)
-          : appStateSettings["materialYou"]
-              ? lightenPastel(accentColor!, amount: 0.91)
-              : Colors.white,
+      brightness: brightness,
+      background: surfaceBg,
+      surface: surfaceBg,
     );
     return Theme(
       data: generateThemeDataWithExtension(
@@ -602,8 +607,12 @@ ThemeData generateThemeDataWithExtension(
   );
 
   return themeData.copyWith(
+    scaffoldBackgroundColor: themeData.colorScheme.surface,
+    canvasColor: themeData.colorScheme.surface,
     extensions: <ThemeExtension<dynamic>>[colors],
     appBarTheme: AppBarTheme(
+      backgroundColor: themeData.colorScheme.surface,
+      surfaceTintColor: Colors.transparent,
       systemOverlayStyle: getSystemUiOverlayStyle(colors, brightness),
     ),
   );

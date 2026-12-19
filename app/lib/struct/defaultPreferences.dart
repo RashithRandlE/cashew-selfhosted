@@ -35,7 +35,7 @@ Future<Map<String, dynamic>> getDefaultPreferences() async {
     // struct/perUserViewSettings.dart.
     "hiddenWalletPks": [],
     "selectedSubscriptionType": 0,
-    "accentColor": toHexString(Color(0xFF1B447A)),
+    "accentColor": toHexString(Color(0xFF42A5F5)),
     "accentSystemColor": await systemColorByDefault(),
     "widgetOpacity": 1,
     "widgetTheme": "system", //system, light, dark
@@ -45,7 +45,7 @@ Future<Map<String, dynamic>> getDefaultPreferences() async {
         false, //still in testing, overflow transaction titles use fade instead of "..."
     "circularProgressRotation":
         false, // still in testing, offsets the circular progress to align with pie chart sections
-    "forceFullDarkBackground": false,
+    "forceFullDarkBackground": true,
     // FullScreen is added if the section has its own preference when full screen (double column)
     "futureTransactionDaysHomePage": 4,
     "homePageTransactionsListIncomeAndExpenseOnly": true,

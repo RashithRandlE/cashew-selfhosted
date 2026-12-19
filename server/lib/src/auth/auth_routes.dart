@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
+import '../http_utils.dart';
 import 'auth_middleware.dart';
 import 'auth_service.dart';
 import 'rate_limiter.dart';
@@ -17,14 +18,10 @@ Response _json(Object body, {int status = 200, List<String>? setCookie}) => Resp
     );
 
 /// Builds a `Set-Cookie` header value for the session token.
-String _setSessionCookie(String token) {
-  return 'session_token=$token; Path=/; SameSite=Lax; HttpOnly';
-}
+String _setSessionCookie(String token) => buildSessionCookieHeader(token);
 
 /// Builds a `Set-Cookie` header value that expires the session cookie immediately.
-String _clearSessionCookie() {
-  return 'session_token=; Path=/; Max-Age=0; HttpOnly';
-}
+String _clearSessionCookie() => clearSessionCookieHeader();
 
 Response _error(int status, String message) => _json({'error': message}, status: status);
 

@@ -423,6 +423,9 @@ class AuthService {
     required String name,
     required String password,
   }) async {
+    // Fast-fail before running bcrypt when setup is already closed; the check
+    // is repeated inside BEGIN IMMEDIATE below to stay race-free.
+    if (countUsers() > 0) throw SetupAlreadyCompletedException();
     _requireStrongEnough(password);
     // Hashed before BEGIN, deliberately. The count-then-insert below is only
     // atomic because it is one uninterrupted synchronous run on the event

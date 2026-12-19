@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shelf/shelf.dart';
 
+import '../http_utils.dart';
 import 'auth_service.dart';
 
 const authenticatedUserContextKey = 'authenticatedUser';
@@ -38,7 +39,7 @@ Response _withSessionCookie(Request request, Response response, String token) {
   final existing = cookieHeader == null ? null : _parseCookies(cookieHeader)['session_token'];
   if (existing == token) return response;
   return response.change(headers: {
-    'set-cookie': 'session_token=$token; Path=/; SameSite=Lax; HttpOnly',
+    'set-cookie': buildSessionCookieHeader(token),
   });
 }
 

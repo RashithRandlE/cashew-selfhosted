@@ -4,7 +4,7 @@
 services:
   app:
     # One container serves both the API and the web UI on the same port.
-    image: ghcr.io/vfyuj/cashew-selfhosted:${CASHEW_VERSION:-latest}
+    image: ghcr.io/rashithrandle/cashew-selfhosted:${CASHEW_VERSION:-latest}
     container_name: cashew-selfhosted
 
     ports:
@@ -23,6 +23,8 @@ services:
       - LOG_REQUESTS=${LOG_REQUESTS:-true}
       # Only set true behind a reverse proxy you control -- this port is otherwise exposed directly, and the header is client-controlled.
       - TRUST_PROXY_HEADER=${TRUST_PROXY_HEADER:-false}
+      # Set true when serving over HTTPS so session cookies include the Secure flag.
+      - COOKIE_SECURE=${COOKIE_SECURE:-false}
 
     restart: unless-stopped
 

@@ -4,6 +4,7 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
 import '../auth/auth_middleware.dart';
+import '../http_utils.dart';
 import '../storage.dart';
 
 /// Maps common file extensions to their MIME types so browsers can render
@@ -44,7 +45,8 @@ String _mimeTypeForFilename(String filename) {
 /// A third namespace directory keeps attachments out of the way of the sync
 /// snapshot diff (which lists every file in its namespace and would otherwise
 /// treat a receipt photo as a peer device's database).
-Router buildAttachmentRouter(String dataDir) {
+Router buildAttachmentRouter(String dataDir,
+    {int maxUploadBytes = defaultMaxAttachmentBytes}) {
   final router = Router();
 
   // Scoped by dataset, and it has to be: attachmentUrl() bakes this server's
@@ -62,7 +64,12 @@ Router buildAttachmentRouter(String dataDir) {
   });
 
   router.put('/<filename>', (Request request, String filename) async {
-    final bytes = await request.read().expand((chunk) => chunk).toList();
+    final List<int> bytes;
+    try {
+      bytes = await readBytesWithLimit(request, maxUploadBytes);
+    } on PayloadTooLargeException {
+      return Response(413, body: 'file too large');
+    }
     try {
       storeFor(request).write(filename, bytes);
       return Response.ok('');
@@ -76,7 +83,18 @@ Router buildAttachmentRouter(String dataDir) {
       final bytes = storeFor(request).read(filename);
       if (bytes == null) return Response.notFound('not found');
       final mimeType = _mimeTypeForFilename(filename);
-      return Response.ok(bytes, headers: {'content-type': mimeType});
+      final lower = filename.toLowerCase();
+      final forceDownload = lower.endsWith('.html') ||
+          lower.endsWith('.htm') ||
+          lower.endsWith('.svg') ||
+          lower.endsWith('.xml');
+      final safeName = filename.replaceAll('"', '_');
+      return Response.ok(bytes, headers: {
+        'content-type': mimeType,
+        'content-security-policy': "default-src 'none'; sandbox",
+        if (forceDownload)
+          'content-disposition': 'attachment; filename="$safeName"',
+      });
     } on InvalidFilenameException {
       return Response(400, body: 'invalid filename');
     }

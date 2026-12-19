@@ -6,6 +6,7 @@ import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:server/src/api.dart';
 import 'package:server/src/auth/auth_service.dart';
 import 'package:server/src/database.dart';
+import 'package:server/src/http_utils.dart';
 import 'package:server/src/web_handler.dart';
 
 Future<void> main(List<String> args) async {
@@ -42,11 +43,17 @@ Future<void> main(List<String> args) async {
   // LOG_REQUESTS=false to turn it off entirely.
   final logRequestsEnabled =
       (Platform.environment['LOG_REQUESTS'] ?? 'true').toLowerCase() != 'false';
+  final pipeline = const Pipeline().addMiddleware(securityHeadersMiddleware());
   final handler = logRequestsEnabled
-      ? const Pipeline().addMiddleware(logRequests()).addHandler(rootHandler)
-      : rootHandler;
+      ? pipeline.addMiddleware(logRequests()).addHandler(rootHandler)
+      : pipeline.addHandler(rootHandler);
 
-  final server = await shelf_io.serve(handler, InternetAddress.anyIPv4, port);
+  final server = await shelf_io.serve(
+    handler,
+    InternetAddress.anyIPv4,
+    port,
+    poweredByHeader: null,
+  );
   print('Server listening on port ${server.port}');
   if (authService.countUsers() == 0) {
     print('This instance has no accounts yet -- open it in a browser to create');

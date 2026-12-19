@@ -4,13 +4,15 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
 import '../auth/auth_middleware.dart';
+import '../http_utils.dart';
 import '../storage.dart';
 
 /// Own-server backup storage: same shape as sync storage, separate
 /// namespace. Nextcloud/WebDAV backup is configured and spoken entirely
 /// client-side -- this server never proxies or knows about that path.
 /// See specs/03-stage-1-kill-google.md.
-Router buildBackupRouter(String dataDir) {
+Router buildBackupRouter(String dataDir,
+    {int maxUploadBytes = defaultMaxBackupBytes}) {
   final router = Router();
 
   // Scoped by USER, not by dataset -- deliberately, and not an oversight left
@@ -40,7 +42,12 @@ Router buildBackupRouter(String dataDir) {
   });
 
   router.put('/<filename>', (Request request, String filename) async {
-    final bytes = await request.read().expand((chunk) => chunk).toList();
+    final List<int> bytes;
+    try {
+      bytes = await readBytesWithLimit(request, maxUploadBytes);
+    } on PayloadTooLargeException {
+      return Response(413, body: 'file too large');
+    }
     try {
       storeFor(request).write(filename, bytes);
       return Response.ok('');

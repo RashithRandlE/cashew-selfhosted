@@ -74,6 +74,11 @@ RUN apt-get update \
 COPY --from=server-build /server/bin/server /app/bin/server
 COPY --from=server-build /server/bin/create_user /app/bin/create_user
 COPY --from=web-build /web/build/web /app/web
+RUN mkdir -p /data \
+    && groupadd --system --gid 1001 cashew \
+    && useradd --system --uid 1001 --gid cashew --no-create-home cashew \
+    && chown -R cashew:cashew /app /data
+USER cashew
 WORKDIR /app
 ENV PORT=8080
 ENV WEB_DIR=/app/web
